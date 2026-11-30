@@ -451,11 +451,13 @@ else
     "${PUBLIC_IP_ARGS[@]}" >/dev/null
 
   # CSPM fix (secure at creation time, not patched after the fact): deny public
-  # network access to the OS disk's snapshot/export endpoint. Doesn't affect the
-  # running VM's app traffic -- only the disk's separate export API.
+  # network access to the OS disk's snapshot/export endpoint, and require Azure AD
+  # auth (not a bare SAS token) for any disk export/access operation. Doesn't affect
+  # the running VM's app traffic -- only the disk's separate export API.
   OS_DISK_ID=$(az vm show --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" \
     --query "storageProfile.osDisk.managedDisk.id" -o tsv)
-  az disk update --ids "$OS_DISK_ID" --network-access-policy DenyAll >/dev/null
+  az disk update --ids "$OS_DISK_ID" --network-access-policy DenyAll \
+    --data-access-auth-mode AzureActiveDirectory >/dev/null
 
   rm -f "$SETUP_SCRIPT" "$CLOUD_INIT_FILE"
   echo "✓ VM created: $VM_NAME"
