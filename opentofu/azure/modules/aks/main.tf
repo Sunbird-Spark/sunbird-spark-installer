@@ -30,6 +30,13 @@ provider "azurerm" {
     private_dns_zone_id       = var.private_cluster_enabled ? "System" : null
     oidc_issuer_enabled       = true
     workload_identity_enabled = true
+
+    # Added: CSPM "Azure Policy Add-on for Kubernetes service (AKS) should be
+    # installed and enabled on your clusters" -- enforces cluster-wide
+    # governance rules (no root containers, mandatory resource limits, image
+    # registry allowlisting, etc.) via Gatekeeper;
+    azure_policy_enabled = true
+
     default_node_pool {
       name           = var.big_nodepool_name
       node_count     = var.big_node_count
