@@ -39,8 +39,9 @@ resource "azurerm_storage_account" "storage_account" {
   location                   = var.location
   account_tier               = var.azure_storage_tier
   account_replication_type   = var.azure_storage_replication
-  https_traffic_only_enabled = true
-  shared_access_key_enabled  = false
+  https_traffic_only_enabled         = true
+  shared_access_key_enabled         = false
+  infrastructure_encryption_enabled = var.infrastructure_encryption_enabled
 
   # System-assigned identity for the storage account resource itself (e.g. if this
   # account later adopts customer-managed keys via Key Vault, or diagnostic settings
