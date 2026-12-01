@@ -125,6 +125,33 @@ resource "azurerm_monitor_activity_log_alert" "admin_ops" {
   )
 }
 
+# Added: CSPM "Deploy Diagnostic Settings for Network Security Groups" -- no NSG
+# is managed by Terraform (the runner VM's NSG is auto-created by `az vm create`
+# in setup-installer-vm.sh, which runs before this module and gets a dynamic,
+# unpredictable name), so look it up by resource type in the resource group
+# instead of a hardcoded name. Reuses the same Log Analytics workspace and
+# log_analytics_enabled opt-in as the subscription activity-log fix above.
+data "azurerm_resources" "nsgs" {
+  count               = var.log_analytics_enabled ? 1 : 0
+  resource_group_name = var.resource_group_name
+  type                = "Microsoft.Network/networkSecurityGroups"
+}
+
+resource "azurerm_monitor_diagnostic_setting" "nsg_diagnostics" {
+  for_each                   = var.log_analytics_enabled ? { for nsg in data.azurerm_resources.nsgs[0].resources : nsg.name => nsg.id } : {}
+  name                       = "${local.environment_name}-nsg-diagnostics"
+  target_resource_id         = each.value
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.activity_logs[0].id
+
+  enabled_log {
+    category = "NetworkSecurityGroupEvent"
+  }
+
+  enabled_log {
+    category = "NetworkSecurityGroupRuleCounter"
+  }
+}
+
 moved {
   from = azurerm_log_analytics_workspace.activity_logs
   to   = azurerm_log_analytics_workspace.activity_logs[0]
