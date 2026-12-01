@@ -42,3 +42,12 @@ variable "log_analytics_enabled" {
   description = "Create the Log Analytics workspace and diagnostic settings for audit/activity logs."
   default     = false
 }
+
+# Added: CSPM "An activity log alert should exist for specific Administrative
+# operations" -- destination email for the activity-log alert action group.
+# Alerts are only created when this is set.
+variable "security_alert_email" {
+  type        = string
+  description = "Email address to notify for administrative-operation activity log alerts. Leave empty to skip creating the alerts."
+  default     = ""
+}
