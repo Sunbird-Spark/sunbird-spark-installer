@@ -21,6 +21,20 @@ locals {
   environment_name = "${var.building_block}-${var.environment}"
 }
 
+# Added: CSPM Sr 67/68/69 -- "Email notification for high severity alerts",
+# "Email notification to subscription owner for high severity alerts", and
+# "Additional email addresses is configured with a security contact email".
+# All three are fields on this one subscription-level Defender for Cloud
+# resource; reuses the same security_alert_email variable as the Sr 30 action
+# group. Free, unrelated to paid Defender plans.
+resource "azurerm_security_center_contact" "default" {
+  count                = var.security_alert_email != "" ? 1 : 0
+  name                 = "default"
+  email                = var.security_alert_email
+  alert_notifications  = true
+  alerts_to_admins     = true
+}
+
 # Added: destination for the subscription Activity Log below. Separate from the AKS
 # control-plane log workspace in modules/aks -- this one is subscription-scoped, not
 # tied to a single cluster.
