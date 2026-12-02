@@ -42,3 +42,9 @@ variable "log_analytics_enabled" {
   description = "Create the Log Analytics workspace and diagnostic settings for audit/activity logs."
   default     = false
 }
+
+variable "security_alert_email" {
+  type        = string
+  description = "Email address to notify for administrative-operation activity log alerts. Leave empty to skip creating the alerts."
+  default     = ""
+}
