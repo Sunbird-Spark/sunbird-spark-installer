@@ -30,11 +30,6 @@ provider "azurerm" {
     private_dns_zone_id       = var.private_cluster_enabled ? "System" : null
     oidc_issuer_enabled       = true
     workload_identity_enabled = true
-
-    # Added: CSPM "Azure Policy Add-on for Kubernetes service (AKS) should be
-    # installed and enabled on your clusters" -- enforces cluster-wide
-    # governance rules (no root containers, mandatory resource limits, image
-    # registry allowlisting, etc.) via Gatekeeper;
     azure_policy_enabled = true
 
     default_node_pool {
@@ -113,12 +108,6 @@ provider "azurerm" {
     }
   }
 
-  # Added: CSPM "Ensure that 'Enable Data Access Authentication Mode' is 'Checked'" --
-  # AKS creates node OS disks implicitly as part of the node pool, not as standalone
-  # azurerm_managed_disk resources, so this can't be set natively in the resource
-  # block above. Loop over the cluster's auto-generated node resource group instead.
-  # Requires Azure AD auth for disk export/SAS operations; no effect on normal
-  # VM/pod disk I/O.
   resource "null_resource" "aks_node_disk_data_access_auth_mode" {
     triggers = {
       command = "${timestamp()}"

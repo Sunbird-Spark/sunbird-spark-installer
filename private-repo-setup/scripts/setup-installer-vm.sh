@@ -426,10 +426,6 @@ if az vm show --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" &>/dev/null; 
     exit 1
   fi
 
-  # CSPM fix: Guest Configuration extension lets Azure Policy evaluate this VM
-  # against the built-in Linux compute security baseline (password policy,
-  # auditd rules, etc. -- ~90+ checks). Re-run here too in case an existing VM
-  # predates this fix.
   az vm extension set \
     --resource-group "$RESOURCE_GROUP" --vm-name "$VM_NAME" \
     --publisher Microsoft.GuestConfiguration --name ConfigurationforLinux >/dev/null
@@ -479,13 +475,6 @@ else
   echo "✓ VM created: $VM_NAME"
 fi
 
-# CSPM fix: assign Azure Policy's built-in "Linux machines should meet
-# requirements for the Azure compute security baseline" initiative at the
-# resource-group scope -- the extension above only lets a VM report compliance,
-# this is what actually evaluates it. Several policies in this initiative are
-# DeployIfNotExists, so it needs its own managed identity with Contributor on
-# the resource group to perform remediation. One-time per resource group --
-# skip if already assigned.
 if ! az policy assignment show --name linux-security-baseline --scope "$RG_SCOPE" &>/dev/null; then
   az policy assignment create \
     --name linux-security-baseline \

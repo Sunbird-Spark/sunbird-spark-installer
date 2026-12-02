@@ -21,12 +21,7 @@ locals {
   environment_name = "${var.building_block}-${var.environment}"
 }
 
-# Added: CSPM Sr 67/68/69 -- "Email notification for high severity alerts",
-# "Email notification to subscription owner for high severity alerts", and
-# "Additional email addresses is configured with a security contact email".
-# All three are fields on this one subscription-level Defender for Cloud
-# resource; reuses the same security_alert_email variable as the Sr 30 action
-# group. Free, unrelated to paid Defender plans.
+
 resource "azurerm_security_center_contact" "default" {
   count                = var.security_alert_email != "" ? 1 : 0
   name                 = "default"
@@ -35,9 +30,7 @@ resource "azurerm_security_center_contact" "default" {
   alerts_to_admins     = true
 }
 
-# Added: destination for the subscription Activity Log below. Separate from the AKS
-# control-plane log workspace in modules/aks -- this one is subscription-scoped, not
-# tied to a single cluster.
+
 resource "azurerm_log_analytics_workspace" "activity_logs" {
   count               = var.log_analytics_enabled ? 1 : 0
   name                = "${local.environment_name}-activity-logs"
@@ -51,9 +44,7 @@ resource "azurerm_log_analytics_workspace" "activity_logs" {
   )
 }
 
-# Added: CSPM "Azure subscriptions should have a log profile for Activity Log" + "Ensure a
-# 'Diagnostic Setting' exists for Subscription Activity Logs" -- routes who-changed-what
-# subscription audit trail to Log Analytics; visibility only, no functional impact.
+
 resource "azurerm_monitor_diagnostic_setting" "activity_log" {
   count                      = var.log_analytics_enabled ? 1 : 0
   name                       = "${local.environment_name}-activity-log"
@@ -77,11 +68,7 @@ resource "azurerm_monitor_diagnostic_setting" "activity_log" {
   }
 }
 
-# Added: CSPM Sr 30/32-44 -- "An activity log alert should exist for specific
-# Administrative operations" (and its 12 operation-specific variants flagged
-# under separate scan rule-sets). One shared action group + one
-# azurerm_monitor_activity_log_alert per operation below; Sr 30 and Sr 38 are
-# umbrella/duplicate findings over this same set, not separate resources.
+
 resource "azurerm_monitor_action_group" "admin_ops_alerts" {
   count               = var.security_alert_email != "" ? 1 : 0
   name                = "${local.environment_name}-admin-ops-alerts"
@@ -139,12 +126,7 @@ resource "azurerm_monitor_activity_log_alert" "admin_ops" {
   )
 }
 
-# Added: CSPM "Deploy Diagnostic Settings for Network Security Groups" -- no NSG
-# is managed by Terraform (the runner VM's NSG is auto-created by `az vm create`
-# in setup-installer-vm.sh, which runs before this module and gets a dynamic,
-# unpredictable name), so look it up by resource type in the resource group
-# instead of a hardcoded name. Reuses the same Log Analytics workspace and
-# log_analytics_enabled opt-in as the subscription activity-log fix above.
+
 data "azurerm_resources" "nsgs" {
   count               = var.log_analytics_enabled ? 1 : 0
   resource_group_name = var.resource_group_name
