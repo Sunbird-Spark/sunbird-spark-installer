@@ -32,16 +32,6 @@ variable "azure_storage_replication" {
     default     = "LRS"
 }
 
-# Added: CSPM "Storage accounts should have infrastructure encryption" --
-# create-time-only property; defaults to false so existing environments don't
-# get a forced storage-account replacement on their next apply. Only set to
-# true for brand-new environments (see template/global-values.yaml).
-variable "infrastructure_encryption_enabled" {
-    type        = bool
-    description = "Enable a second Microsoft-managed encryption layer on the storage account. Create-time-only -- changing this on an existing storage account forces replacement."
-    default     = false
-}
-
 variable "resource_group_name" {
   type        = string
   description = "Resource group name to create the AKS cluster."

@@ -26,7 +26,4 @@ inputs = {
   resource_group_name = dependency.network.outputs.resource_group_name
   subscription_id             = local.subscription_id
   location            = local.location
-  # Added: create-time-only -- only ever set true for brand-new environments, never
-  # flipped on an existing one (would force storage account replacement/data loss).
-  infrastructure_encryption_enabled = try(local.global_vars.global.infrastructure_encryption_enabled, false)
 }

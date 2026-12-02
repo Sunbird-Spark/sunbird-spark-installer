@@ -31,14 +31,6 @@ provider "azurerm" {
     oidc_issuer_enabled       = true
     workload_identity_enabled = true
 
-    # Added: CSPM "Kubernetes clusters upgrade channel should be configured" --
-    # patch-only, to stay compatible with the kubernetes_version pin above
-    # (only patch-level drift, e.g. 1.28.3 -> 1.28.5, not minor-version jumps).
-    # node_os_upgrade_channel is separate from the Kubernetes version itself --
-    # just the node OS image.
-    automatic_channel_upgrade = "patch"
-    node_os_upgrade_channel   = "NodeImage"
-
     # Added: CSPM "Azure Policy Add-on for Kubernetes service (AKS) should be
     # installed and enabled on your clusters" -- enforces cluster-wide
     # governance rules (no root containers, mandatory resource limits, image
@@ -73,17 +65,6 @@ provider "azurerm" {
         local.common_tags,
         var.additional_tags
         )
-
-    # Added: with automatic_channel_upgrade set above, AKS will bump the patch
-    # version on its own schedule -- ignore drift here so Terraform doesn't
-    # try to downgrade the cluster/node pool back to the pinned version on
-    # every plan/apply.
-    lifecycle {
-      ignore_changes = [
-        kubernetes_version,
-        default_node_pool[0].orchestrator_version,
-      ]
-    }
   }
 
   # Grant Network Contributor role to AKS System-Assigned Identity
