@@ -44,7 +44,7 @@ images:
 
   player: &player
     repository: "ghcr.io/sunbird-spark/sunbird-spark-portal"
-    tag: "cfw-spark-01_b2c0edb"
+    tag: "cfw-spark-02_e0dd774"
 
   router: &router
     repository: "sunbirded.azurecr.io/router"
