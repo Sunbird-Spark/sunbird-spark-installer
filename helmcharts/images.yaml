@@ -112,8 +112,8 @@ images:
     tag: "sparkv0.0.13.1"
 
   knowlg: &knowlg
-    repository: "ghcr.io/sunbird-knowlg/knowledge-platform/knowlg-service"
-    tag: "spark-v1.1.2-fcf3_74afb1a"
+    repository: "ghcr.io/likhitavadapally/knowledge-platform/knowlg-service"
+    tag: "cf-kp-02_b30c0a6"
 
   search: &search
     repository: "ghcr.io/sunbird-knowlg/knowledge-platform/search-api"
