@@ -21,7 +21,7 @@ images:
   kafka: &kafka
     registry: "docker.io"
     repository: sanketikahub/kafka
-    tag: "4.0.0"
+    tag: "2.2.1"
 
   redis: &redis
     registry: "sunbirded.azurecr.io"
@@ -97,7 +97,7 @@ images:
 
   keycloak: &keycloak
     repository: "ghcr.io/sunbird-spark/keycloak-21.1.2"
-    tag: "spark-v1.1.2-test-pin-cli-versions_d0f3ef0"
+    tag: "spark-v1.1.2_c2525cb"
 
   keycloak-kids-keys: &keycloak-kids-keys
     repository: "ghcr.io/sunbird-spark/keycloak-postgres-query"
