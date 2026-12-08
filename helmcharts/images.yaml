@@ -113,7 +113,7 @@ images:
 
   knowlg: &knowlg
     repository: "ghcr.io/likhitavadapally/knowledge-platform/knowlg-service"
-    tag: "cf-kp-04_b73f512"
+    tag: "cf-kp-05_96e58ec"
 
   search: &search
     repository: "ghcr.io/sunbird-knowlg/knowledge-platform/search-api"
