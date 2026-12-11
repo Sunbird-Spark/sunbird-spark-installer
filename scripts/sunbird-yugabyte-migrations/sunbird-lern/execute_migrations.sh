@@ -54,6 +54,44 @@ print_header() {
 }
 
 #####################################################
+# Function: Check whether a column exists
+#####################################################
+column_exists() {
+    local keyspace=$1
+    local table=$2
+    local column=$3
+    local result
+    result=$(ycqlsh "${YCQLSH_HOST}" "${YCQLSH_PORT}" \
+        -u "${YCQLSH_USERNAME}" \
+        -p "${YCQLSH_PASSWORD}" \
+        -e "SELECT column_name FROM system_schema.columns WHERE keyspace_name='${keyspace}' AND table_name='${table}' AND column_name='${column}';" 2>>"${LOG_FILE}")
+    echo "${result}" | grep -qw "${column}"
+}
+
+#####################################################
+# Function: Columns an ALTER file adds, as "keyspace table column..."; empty for other files
+#####################################################
+added_columns() {
+    case "$1" in
+        "user_enrolments_add_optionality_columns.cql") echo "sunbird_courses user_enrolments optional_nodes optionality_computed" ;;
+        *) echo "" ;;
+    esac
+}
+
+#####################################################
+# Function: Whether every column an ALTER file adds already exists
+#####################################################
+all_columns_exist() {
+    local keyspace=$1
+    local table=$2
+    shift 2
+    local column
+    for column in "$@"; do
+        column_exists "${keyspace}" "${table}" "${column}" || return 1
+    done
+}
+
+#####################################################
 # Function: Execute CQL file
 #####################################################
 execute_cql_file() {
@@ -122,6 +160,7 @@ CQL_FILES=(
     "sunbird.cql"
     "qmzbm_form_service.cql"
     "sunbird_courses.cql"
+    "user_enrolments_add_optionality_columns.cql"
     "sunbird_groups.cql"
     "sunbird_notifications.cql"
     "sunbird_programs.cql"
@@ -136,7 +175,14 @@ for cql_file in "${CQL_FILES[@]}"; do
     
     if [[ -f "${full_path}" ]]; then
         TOTAL_FILES=$((TOTAL_FILES + 1))
-        execute_cql_file "${full_path}"
+        columns=$(added_columns "${cql_file}")
+        # ADD fails if the column exists and YCQL has no IF NOT EXISTS for it, so skip the file once all are present
+        if [[ -n "${columns}" ]] && all_columns_exist ${columns}; then
+            print_message "${GREEN}" "✓ SKIPPED: ${cql_file} (columns already exist)"
+            SUCCESSFUL_FILES=$((SUCCESSFUL_FILES + 1))
+        else
+            execute_cql_file "${full_path}"
+        fi
     else
         print_message "${YELLOW}" "WARNING: ${cql_file} not found, skipping..."
         echo ""

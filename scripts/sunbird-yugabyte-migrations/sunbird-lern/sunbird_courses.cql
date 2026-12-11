@@ -252,6 +252,8 @@ CREATE TABLE IF NOT EXISTS sunbird_courses.user_enrolments (
     lastcontentaccesstime timestamp,
     lastreadcontentid text,
     lastreadcontentstatus int,
+    optional_nodes set<text>,
+    optionality_computed boolean,
     progress int,
     status int,
     PRIMARY KEY (userid, courseid, batchid)
@@ -373,3 +375,59 @@ CREATE TABLE IF NOT EXISTS sunbird_courses.user_courses (
     AND speculative_retry = '99PERCENTILE'
     AND transactions = {'enabled': 'true'};
 CREATE INDEX IF NOT EXISTS inx_ucs_status ON sunbird_courses.user_courses (status);
+
+-- Competency framework (lern viewer module). A skill is held while user_skill_evidence has a non-revoked row for it.
+
+CREATE TABLE IF NOT EXISTS sunbird_courses.user_skill_evidence (
+    userid text,
+    skillid text,
+    evidenceid text,
+    framework_id text,
+    source_type text,
+    source_id text,
+    batchid text,
+    score double,
+    max_score double,
+    issuer_id text,
+    note text,
+    occurred_on timestamp,
+    revoked boolean,
+    revoked_reason text,
+    PRIMARY KEY ((userid), skillid, evidenceid)
+) WITH CLUSTERING ORDER BY (skillid ASC, evidenceid DESC)
+    AND transactions = {'enabled': 'true'};
+
+CREATE TABLE IF NOT EXISTS sunbird_courses.role_skill (
+    framework_id text,
+    roleid text,
+    skillid text,
+    role_name text,
+    status text,
+    version int,
+    added_on timestamp,
+    updated_on timestamp,
+    PRIMARY KEY (framework_id, roleid, skillid)
+) WITH transactions = {'enabled': 'true'};
+
+CREATE TABLE IF NOT EXISTS sunbird_courses.user_role (
+    userid text,
+    framework_id text,
+    assigned_role text,
+    target_roles set<text>,
+    source text,
+    assigned_on timestamp,
+    PRIMARY KEY ((userid), framework_id)
+) WITH transactions = {'enabled': 'true'};
+
+CREATE TABLE IF NOT EXISTS sunbird_courses.user_role_history (
+    userid text,
+    changeid text,
+    framework_id text,
+    assigned_role text,
+    target_roles set<text>,
+    source text,
+    changed_by text,
+    changed_on timestamp,
+    PRIMARY KEY ((userid), changeid)
+) WITH CLUSTERING ORDER BY (changeid DESC)
+    AND transactions = {'enabled': 'true'};
