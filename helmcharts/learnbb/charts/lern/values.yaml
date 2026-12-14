@@ -197,6 +197,7 @@ assessment_direct_aggregation_enabled: "true"
 # Viewer Specific
 viewer_enabled: "true"
 deployment_mode: "monolith"
+service_call_timeout_ms: "10000"
 viewer_summary_upload_path: "viewer-summary"
 viewer_context_mode: "strict"
 viewer_carry_scope: "content"
