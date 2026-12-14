@@ -389,7 +389,6 @@ CREATE TABLE IF NOT EXISTS sunbird_courses.user_skill_evidence (
     score double,
     max_score double,
     issuer_id text,
-    note text,
     occurred_on timestamp,
     revoked boolean,
     revoked_reason text,
@@ -400,13 +399,12 @@ CREATE TABLE IF NOT EXISTS sunbird_courses.user_skill_evidence (
 CREATE TABLE IF NOT EXISTS sunbird_courses.role_skill (
     framework_id text,
     roleid text,
-    skillid text,
     role_name text,
+    skills set<text>,
     status text,
     version int,
-    added_on timestamp,
     updated_on timestamp,
-    PRIMARY KEY (framework_id, roleid, skillid)
+    PRIMARY KEY ((framework_id), roleid)
 ) WITH transactions = {'enabled': 'true'};
 
 CREATE TABLE IF NOT EXISTS sunbird_courses.user_role (
