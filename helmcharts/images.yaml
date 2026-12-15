@@ -44,7 +44,7 @@ images:
 
   player: &player
     repository: "ghcr.io/sunbird-spark/sunbird-spark-portal"
-    tag: "spark-v1.1.2_6da1126"
+    tag: "cfw-spark-02_e0dd774"
 
   router: &router
     repository: "sunbirded.azurecr.io/router"
@@ -105,19 +105,19 @@ images:
 
   lern: &lern
     repository: "ghcr.io/sunbird-lern/lern-service"
-    tag: "spark-v1.1.1_f18c1d7_114"
+    tag: "spark-fcpr-4_5892ca3_131"
     
   registry: &registry
     repository: "sunbirded.azurecr.io/sunbird-rc-core"
     tag: "sparkv0.0.13.1"
 
   knowlg: &knowlg
-    repository: "ghcr.io/sunbird-knowlg/knowledge-platform/knowlg-service"
-    tag: "spark-v1.1.2_2a9b4df"
+    repository: "ghcr.io/likhitavadapally/knowledge-platform/knowlg-service"
+    tag: "cf-kp-06_092172d"
 
   search: &search
     repository: "ghcr.io/sunbird-knowlg/knowledge-platform/search-api"
-    tag: "spark-v1.1.2_2a9b4df"
+    tag: "spark-fsso-1_d0fed11"
 
   telemetry: &telemetry
     repository: "ghcr.io/project-sunbird/sunbird-telemetry-service"
@@ -600,7 +600,7 @@ global:
   knowledgeflink:
     registry: "ghcr.io"
     repository: "sunbird-knowlg/knowledge-platform-jobs"
-    tag: "spark-v1.1.2_e73c21f"
+    tag: "spark-fgt-2_2ec26f6"
 
   learnflink:
     registry: "ghcr.io/sunbird-lern"
