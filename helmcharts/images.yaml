@@ -600,7 +600,7 @@ global:
   knowledgeflink:
     registry: "ghcr.io"
     repository: "sunbird-knowlg/knowledge-platform-jobs"
-    tag: "spark-v1.1.3-beta1_ca318cd"
+    tag: "spark-v1.1.3-beta2_747521e"
 
   learnflink:
     registry: "ghcr.io/sunbird-lern"
