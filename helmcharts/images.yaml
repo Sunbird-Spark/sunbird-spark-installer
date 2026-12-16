@@ -105,7 +105,7 @@ images:
 
   lern: &lern
     repository: "ghcr.io/sunbird-lern/lern-service"
-    tag: "spark-fecsc-1_8cc8f20_134"
+    tag: "spark-fecsc-2_0ffaea2_135"
     
   registry: &registry
     repository: "sunbirded.azurecr.io/sunbird-rc-core"
