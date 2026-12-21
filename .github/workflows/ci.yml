@@ -1,5 +1,5 @@
 # Static checks on every pull request. Nothing here touches a cloud account or a cluster.
-# Blocking jobs: actionlint, shellcheck, hadolint (errors only), OpenTofu validate.
+# Blocking jobs: actionlint, shellcheck, hadolint (errors only), OpenTofu validate, nginx config guard.
 # Advisory: helm lint and tofu fmt — neither is clean today; they report but do not fail
 # the run. Make them blocking once the charts lint and the modules are formatted.
 name: CI
@@ -120,3 +120,19 @@ jobs:
             echo "::endgroup::"
           done
           exit $status
+
+  nginx-config:
+    name: nginx config guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reject nginx features exposed to the nginx2root CVEs
+        run: |
+          pattern='^[[:space:]]*(auth_request|mirror|ssi|http2|http3)[[:space:]]|^[[:space:]]*listen[[:space:]].*(http2|quic)|^[[:space:]]*mail[[:space:]]*\{'
+          if grep -nE "$pattern" helmcharts/edbb/charts/nginx-*-ingress/configs/*.conf; then
+            echo "::error::auth_request, mirror, ssi, http2, http3/quic and mail blocks are not allowed in the ingress nginx configs until nginx is patched (nginx2root)"
+            exit 1
+          fi
