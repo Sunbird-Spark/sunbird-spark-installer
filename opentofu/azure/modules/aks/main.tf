@@ -30,6 +30,8 @@ provider "azurerm" {
     private_dns_zone_id       = var.private_cluster_enabled ? "System" : null
     oidc_issuer_enabled       = true
     workload_identity_enabled = true
+    azure_policy_enabled = true
+
     default_node_pool {
       name           = var.big_nodepool_name
       node_count     = var.big_node_count
@@ -104,6 +106,23 @@ provider "azurerm" {
     enabled_metric {
       category = "AllMetrics"
     }
+  }
+
+  resource "null_resource" "aks_node_disk_data_access_auth_mode" {
+    triggers = {
+      command = "${timestamp()}"
+    }
+
+    provisioner "local-exec" {
+      command = <<EOT
+        set -e
+        for disk_id in $(az disk list --resource-group ${azurerm_kubernetes_cluster.aks.node_resource_group} --query "[].id" -o tsv); do
+          az disk update --ids "$disk_id" --data-access-auth-mode AzureActiveDirectory >/dev/null
+        done
+      EOT
+    }
+
+    depends_on = [azurerm_kubernetes_cluster.aks]
   }
 
   moved {
