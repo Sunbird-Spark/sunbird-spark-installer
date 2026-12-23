@@ -552,6 +552,7 @@ kong_apis:
   - name: acl
     config.allow:
     - frameworkCreate
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.large_rate_limit_per_hour }}"
@@ -8131,6 +8132,7 @@ kong_apis:
   - name: acl
     config.allow:
     - masterCategoriesAdmin
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.small_rate_limit_per_hour }}"
@@ -9037,6 +9039,24 @@ kong_apis:
   - name: request-size-limiting
     config.allowed_payload_size: "{{ .Values.small_request_size_limit }}"
 
+- name: skillRoleHistoryRead
+  uris: "{{ .Values.skill_prefix }}/v1/role/history"
+  url: "{{ .Values.viewer_service_url }}/v1/skill/role/history"
+  strip_path: true
+  plugins:
+  - name: jwt
+  - name: cors
+  - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
+  - name: acl
+    config.allow:
+    - courseAccess
+  - name: rate-limiting
+    config.policy: local
+    config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
+    config.limit_by: credential
+  - name: request-size-limiting
+    config.allowed_payload_size: "{{ .Values.small_request_size_limit }}"
+
 - name: skillCoverageRead
   uris: "{{ .Values.skill_prefix }}/v1/coverage/read"
   url: "{{ .Values.viewer_service_url }}/v1/skill/coverage/read"
@@ -9055,9 +9075,9 @@ kong_apis:
   - name: request-size-limiting
     config.allowed_payload_size: "{{ .Values.small_request_size_limit }}"
 
-- name: competencyFrameworkReadNew
-  uris: "{{ .Values.competency_prefix }}/v1/framework/read"
-  url: "{{ .Values.viewer_service_url }}/v1/competency/framework/read"
+- name: competencyRoleList
+  uris: "{{ .Values.competency_prefix }}/v1/role/list"
+  url: "{{ .Values.viewer_service_url }}/v1/competency/role/list"
   strip_path: true
   plugins:
   - name: jwt
@@ -9101,7 +9121,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9119,7 +9139,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9137,7 +9157,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9155,7 +9175,24 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
+  - name: rate-limiting
+    config.policy: local
+    config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
+    config.limit_by: credential
+  - name: request-size-limiting
+    config.allowed_payload_size: "{{ .Values.small_request_size_limit }}"
+- name: competencyUserRoleHistoryRead
+  uris: "{{ .Values.competency_prefix }}/v1/role/history/user"
+  url: "{{ .Values.viewer_service_url }}/v1/competency/role/history/user"
+  strip_path: true
+  plugins:
+  - name: jwt
+  - name: cors
+  - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
+  - name: acl
+    config.allow:
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9172,7 +9209,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9190,7 +9227,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9208,7 +9245,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9226,7 +9263,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9244,7 +9281,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9262,7 +9299,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9296,7 +9333,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9330,7 +9367,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9348,7 +9385,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9366,7 +9403,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9384,7 +9421,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"
@@ -9402,7 +9439,7 @@ kong_apis:
   - {{ .Values.statsd_pulgin | toYaml | nindent 4 | trim }}
   - name: acl
     config.allow:
-    - courseAccess
+    - competencyAdmin
   - name: rate-limiting
     config.policy: local
     config.hour: "{{ .Values.medium_rate_limit_per_hour }}"

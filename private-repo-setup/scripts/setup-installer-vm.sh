@@ -425,6 +425,11 @@ if az vm show --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" &>/dev/null; 
     echo "  ssh azureuser@${VM_IP_CHECK} 'sudo tail -100 /var/log/runner-setup.log'"
     exit 1
   fi
+
+  az vm extension set \
+    --resource-group "$RESOURCE_GROUP" --vm-name "$VM_NAME" \
+    --publisher Microsoft.GuestConfiguration --name ConfigurationforLinux >/dev/null
+
   rm -f "$SETUP_SCRIPT" "$CLOUD_INIT_FILE"
 else
   echo "Creating VM... (this takes ~2 minutes)"
@@ -451,14 +456,36 @@ else
     "${PUBLIC_IP_ARGS[@]}" >/dev/null
 
   # CSPM fix (secure at creation time, not patched after the fact): deny public
-  # network access to the OS disk's snapshot/export endpoint. Doesn't affect the
-  # running VM's app traffic -- only the disk's separate export API.
+  # network access to the OS disk's snapshot/export endpoint, and require Azure AD
+  # auth (not a bare SAS token) for any disk export/access operation. Doesn't affect
+  # the running VM's app traffic -- only the disk's separate export API.
   OS_DISK_ID=$(az vm show --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" \
     --query "storageProfile.osDisk.managedDisk.id" -o tsv)
-  az disk update --ids "$OS_DISK_ID" --network-access-policy DenyAll >/dev/null
+  az disk update --ids "$OS_DISK_ID" --network-access-policy DenyAll \
+    --data-access-auth-mode AzureActiveDirectory >/dev/null
+
+  # CSPM fix: same Guest Configuration extension as the existing-VM branch above,
+  # so newly-created VMs can be evaluated against the Linux compute security
+  # baseline too.
+  az vm extension set \
+    --resource-group "$RESOURCE_GROUP" --vm-name "$VM_NAME" \
+    --publisher Microsoft.GuestConfiguration --name ConfigurationforLinux >/dev/null
 
   rm -f "$SETUP_SCRIPT" "$CLOUD_INIT_FILE"
   echo "✓ VM created: $VM_NAME"
+fi
+
+if ! az policy assignment show --name linux-security-baseline --scope "$RG_SCOPE" &>/dev/null; then
+  az policy assignment create \
+    --name linux-security-baseline \
+    --display-name "Linux compute security baseline (CSPM fix)" \
+    --policy-definition fc9b3da7-8347-4380-8e70-0a0361d8dedd \
+    --scope "$RG_SCOPE" \
+    --location "$LOCATION" \
+    --mi-system-assigned \
+    --identity-scope "$RG_SCOPE" \
+    --role Contributor >/dev/null
+  echo "✓ Assigned Linux compute security baseline policy initiative to $RESOURCE_GROUP"
 fi
 
 # ── NSG rules (VPN only) ───────────────────────────────────────────────────

@@ -44,7 +44,7 @@ images:
 
   player: &player
     repository: "ghcr.io/sunbird-spark/sunbird-spark-portal"
-    tag: "spark-v1.1.2_6da1126"
+    tag: "spark-v1.1.3_ebc55ef"
 
   router: &router
     repository: "sunbirded.azurecr.io/router"
@@ -105,7 +105,7 @@ images:
 
   lern: &lern
     repository: "ghcr.io/sunbird-lern/lern-service"
-    tag: "spark-lp-v25_45ff1e1_110"
+    tag: "spark-v1.1.3_a83248d_139"
     
   registry: &registry
     repository: "sunbirded.azurecr.io/sunbird-rc-core"
@@ -113,11 +113,11 @@ images:
 
   knowlg: &knowlg
     repository: "ghcr.io/sunbird-knowlg/knowledge-platform/knowlg-service"
-    tag: "spark-fpar-3_aaf2d0e"
+    tag: "spark-v1.1.3-beta-3_8cbc4fd"
 
   search: &search
     repository: "ghcr.io/sunbird-knowlg/knowledge-platform/search-api"
-    tag: "spark-v1.1.2_2a9b4df"
+    tag: "spark-v1.1.3_e3ea6a8"
 
   telemetry: &telemetry
     repository: "ghcr.io/project-sunbird/sunbird-telemetry-service"
@@ -150,7 +150,7 @@ images:
 
   yugabytecql: &yugabytecql
     repository: "ghcr.io/sunbird-spark/sunbird-yugabyte-migrations"
-    tag: "spark-v1.1.1-restate-wf_078f31d"
+    tag: "spark-v1.1.3-cfw_3d86ca0"
 
   yugabyte_backup: &yugabyte_backup
     repository: "ghcr.io/sunbird-spark/yugabyte-backup"
@@ -600,7 +600,7 @@ global:
   knowledgeflink:
     registry: "ghcr.io"
     repository: "sunbird-knowlg/knowledge-platform-jobs"
-    tag: "spark-v1.1.2_e73c21f"
+    tag: "spark-v1.1.3_f545eb0"
 
   learnflink:
     registry: "ghcr.io/sunbird-lern"
